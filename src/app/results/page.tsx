@@ -286,14 +286,21 @@ function ResultsDisplay({
   useEffect(() => {
     if (isShared || completionCountedRef.current) return;
     completionCountedRef.current = true;
+    const answersKey = JSON.stringify(answers);
     try {
-      const answersKey = JSON.stringify(answers);
       if (sessionStorage.getItem("quizCountedFor") === answersKey) return;
-      sessionStorage.setItem("quizCountedFor", answersKey);
     } catch {
       // sessionStorage unavailable: still count once
     }
-    fetch("/api/quiz-complete", { method: "POST" }).catch(() => {});
+    fetch("/api/quiz-complete", { method: "POST" })
+      .then((res) => {
+        // Only remember this attempt once the count has really been saved,
+        // so a failed call is retried on the next load.
+        if (res.ok) {
+          try { sessionStorage.setItem("quizCountedFor", answersKey); } catch {}
+        }
+      })
+      .catch(() => {});
   }, [isShared, answers]);
 
   const handleShare = async () => {
