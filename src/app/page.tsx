@@ -76,7 +76,7 @@ const pillars = [
 const QUIZ_COUNT_LABEL = "Quizzes completed since December 2026";
 
 // The completions card stays hidden until this many have been counted.
-const QUIZ_COUNT_THRESHOLD = 50;
+const QUIZ_COUNT_THRESHOLD = 15;
 
 const howItWorks = [
   {
