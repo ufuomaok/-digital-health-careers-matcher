@@ -71,6 +71,10 @@ const pillars = [
   },
 ];
 
+// Quiz completions have been counted correctly only since this date.
+// Change it to the day you deploy the fix.
+const QUIZ_COUNT_LABEL = "Quizzes completed since December 2026";
+
 const howItWorks = [
   {
     step: "01",
@@ -581,7 +585,7 @@ export default function LandingPage() {
               {visitCount !== null ? visitCount.toLocaleString("en-GB") : "..."}
             </div>
             <div style={{ fontSize: 15, color: "#6b7280" }}>
-              People have visited this tool
+              Visits since March 2026
             </div>
           </div>
 
@@ -618,7 +622,7 @@ export default function LandingPage() {
               {quizCount !== null ? quizCount.toLocaleString("en-GB") : "..."}
             </div>
             <div style={{ fontSize: 15, color: "#6b7280" }}>
-              professionals saw their digital health career matches
+              {QUIZ_COUNT_LABEL}
             </div>
           </div>
 
@@ -686,9 +690,7 @@ export default function LandingPage() {
             Ready to find your role?
           </h2>
           <p style={{ fontSize: 16, color: "#6b7280", maxWidth: 420, margin: "0 auto 32px" }}>
-            {quizCount !== null && quizCount > 0
-              ? `Join ${quizCount.toLocaleString("en-GB")} people who have already found their digital health career match.`
-              : "Join professionals finding their next step in digital health."}
+            Answer 5 short questions and see the digital health roles that fit you.
           </p>
           <Link href="/quiz" style={{
             display: "inline-flex", alignItems: "center", gap: 10,
