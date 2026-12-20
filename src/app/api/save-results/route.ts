@@ -1,29 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/app/lib/supabase-client";
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
-
-  if (!id) {
-    return NextResponse.json({ error: "No ID provided" }, { status: 400 });
-  }
-
+export async function POST(req: NextRequest) {
   try {
+    const { answers, matches } = await req.json();
+    if (!answers || !matches) {
+      return NextResponse.json({ error: "Missing results" }, { status: 400 });
+    }
+
     const supabase = getSupabase();
-    const { data, error } = await supabase
+    const id = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+
+    const { error: insertError } = await supabase
       .from("results")
-      .select("answers, matches")
-      .eq("id", id)
-      .single();
+      .insert({ id, answers, matches });
+    if (insertError) throw insertError;
 
-    if (error || !data) throw error;
-
-    return NextResponse.json({
-      answers: data.answers,
-      matches: data.matches,
+    // Count the share. A failure here must not stop the link working.
+    const { error: rpcError } = await supabase.rpc("increment_counter", {
+      counter_id: "shares",
     });
-  } catch {
-    return NextResponse.json({ error: "Results not found" }, { status: 404 });
+    if (rpcError) {
+      const { data } = await supabase
+        .from("counter")
+        .select("count")
+        .eq("id", "shares")
+        .single();
+      if (data) {
+        await supabase
+          .from("counter")
+          .update({ count: data.count + 1 })
+          .eq("id", "shares");
+      }
+    }
+
+    return NextResponse.json({ id });
+  } catch (err) {
+    console.error("save-results error:", err);
+    return NextResponse.json({ error: "Could not save results" }, { status: 500 });
   }
 }
