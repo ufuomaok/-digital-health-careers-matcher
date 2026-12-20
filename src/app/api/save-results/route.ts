@@ -16,23 +16,11 @@ export async function POST(req: NextRequest) {
       .insert({ id, answers, matches });
     if (insertError) throw insertError;
 
-    // Count the share. A failure here must not stop the link working.
-    const { error: rpcError } = await supabase.rpc("increment_counter", {
-      counter_id: "shares",
+    // Log the share. A failure here must not stop the link working.
+    const { error: logError } = await supabase.rpc("log_quiz_event", {
+      p_event_type: "share",
     });
-    if (rpcError) {
-      const { data } = await supabase
-        .from("counter")
-        .select("count")
-        .eq("id", "shares")
-        .single();
-      if (data) {
-        await supabase
-          .from("counter")
-          .update({ count: data.count + 1 })
-          .eq("id", "shares");
-      }
-    }
+    if (logError) console.error("share log error:", logError);
 
     return NextResponse.json({ id });
   } catch (err) {
