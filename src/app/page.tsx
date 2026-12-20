@@ -75,6 +75,9 @@ const pillars = [
 // Change it to the day you deploy the fix.
 const QUIZ_COUNT_LABEL = "Quizzes completed since December 2026";
 
+// The completions card stays hidden until this many have been counted.
+const QUIZ_COUNT_THRESHOLD = 50;
+
 const howItWorks = [
   {
     step: "01",
@@ -340,6 +343,8 @@ export default function LandingPage() {
     return () => clearInterval(interval);
   }, []);
 
+  const showQuizCount = quizCount !== null && quizCount >= QUIZ_COUNT_THRESHOLD;
+
   const stats = [
     { value: "98", label: "Digital roles mapped", live: false },
     { value: "5", label: "Career pillars", live: false },
@@ -550,7 +555,13 @@ export default function LandingPage() {
           </h2>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: 24,
+          maxWidth: showQuizCount ? "none" : 480,
+          margin: "0 auto",
+        }}>
 
           {/* Visits Card */}
           <div style={{
@@ -589,7 +600,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Quiz Completions Card */}
+          {/* Quiz Completions Card (shown once it reaches the threshold) */}
+          {showQuizCount && (
           <div style={{
             background: "rgba(255,255,255,0.85)",
             border: "1px solid rgba(139,92,246,0.2)",
@@ -625,6 +637,7 @@ export default function LandingPage() {
               {QUIZ_COUNT_LABEL}
             </div>
           </div>
+          )}
 
         </div>
 
