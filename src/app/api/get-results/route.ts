@@ -1,34 +1,29 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/app/lib/supabase-client";
 
-// Adds 1 to the quiz_completions counter. Stores no personal data.
-export async function POST() {
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get("id");
+
+  if (!id) {
+    return NextResponse.json({ error: "No ID provided" }, { status: 400 });
+  }
+
   try {
     const supabase = getSupabase();
-
-    // Preferred: the increment_counter database function (one safe step).
-    const { error: rpcError } = await supabase.rpc("increment_counter", {
-      counter_id: "quiz_completions",
-    });
-    if (!rpcError) return NextResponse.json({ ok: true });
-
-    // Fallback if the function hasn't been created yet: read, then write.
     const { data, error } = await supabase
-      .from("counter")
-      .select("count")
-      .eq("id", "quiz_completions")
+      .from("results")
+      .select("answers, matches")
+      .eq("id", id)
       .single();
+
     if (error || !data) throw error;
 
-    const { error: updateError } = await supabase
-      .from("counter")
-      .update({ count: data.count + 1 })
-      .eq("id", "quiz_completions");
-    if (updateError) throw updateError;
-
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error("quiz-complete error:", err);
-    return NextResponse.json({ ok: false }, { status: 500 });
+    return NextResponse.json({
+      answers: data.answers,
+      matches: data.matches,
+    });
+  } catch {
+    return NextResponse.json({ error: "Results not found" }, { status: 404 });
   }
 }
