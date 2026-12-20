@@ -278,6 +278,23 @@ function ResultsDisplay({
   const [shareId, setShareId] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const completionCountedRef = useRef(false);
+
+  // Count one quiz completion when someone's own results load.
+  // Not counted for shared links, page refreshes or React's double run in dev.
+  // A retake with different answers counts as a new completion.
+  useEffect(() => {
+    if (isShared || completionCountedRef.current) return;
+    completionCountedRef.current = true;
+    try {
+      const answersKey = JSON.stringify(answers);
+      if (sessionStorage.getItem("quizCountedFor") === answersKey) return;
+      sessionStorage.setItem("quizCountedFor", answersKey);
+    } catch {
+      // sessionStorage unavailable: still count once
+    }
+    fetch("/api/quiz-complete", { method: "POST" }).catch(() => {});
+  }, [isShared, answers]);
 
   const handleShare = async () => {
     if (sharing) return;
