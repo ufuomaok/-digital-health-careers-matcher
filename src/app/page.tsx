@@ -346,7 +346,7 @@ export default function LandingPage() {
   const showQuizCount = quizCount !== null && quizCount >= QUIZ_COUNT_THRESHOLD;
 
   const stats = [
-    { value: "98", label: "Digital roles mapped", live: false },
+    { value: "96", label: "Digital roles mapped", live: false },
     { value: "5", label: "Career pillars", live: false },
     { value: "51", label: "Skills assessed", live: false },
   ];
